@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Michael Loreantz Steven Tambunan — Structural Engineer</title>
+    <meta name="description" content="PhD candidate at the National University of Singapore researching structural dynamics and optimisation of offshore floating energy structures.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --sidebar-bg: #16222E;
+            --sidebar-text: #E8E4DA;
+            --sidebar-text-hover: #ffffff;
+            --sidebar-muted: #96A1AE;
+            --paper: #FDFCFA;
+            --ink: #1B2A38;          /* Headings: deep oxford blue, not flat black */
+            --body-text: #33353A;
+            --hairline: #E5DFD2;
+
+            /* Section accent palette. Drawn from the subject's world:
+               ocean teal for offshore work, structural steel blue, gold, copper. */
+            --a-gold:   #B08D28;
+            --a-ocean:  #17696B;
+            --a-indigo: #33518F;
+            --a-copper: #9C5430;
+
+            --accent: var(--a-gold);   /* per-section override */
+            --link: #2A5A8F;
+
+            --font-display: 'Cormorant Garamond', "Palatino Linotype", Palatino, serif;
+            --font-body: 'EB Garamond', "Palatino Linotype", "Book Antiqua", Palatino, serif;
+
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+            --slow: 1.35s;   /* reveal duration — deliberately unhurried */
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--paper);
+            color: var(--body-text);
+            font-family: var(--font-body);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ============================================================
+           SIDEBAR
+           ============================================================ */
+        .sidebar {
+            width: 330px;
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            position: fixed;
+            top: 0; left: 0;
+            height: 100vh;
+            padding: 3.5rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            z-index: 50;
+        }
+
+        .sidebar h1 {
+            font-family: var(--font-display);
+            font-size: 2.75rem;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            margin: 0 0 1.1rem 0;
+            line-height: 1.02;
+            color: #fff;
+        }
+
+        .sidebar .subtitle {
+            font-size: 0.74rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.19em;
+            color: var(--sidebar-muted);
+            margin-bottom: 0.45rem;
+        }
+
+        .sidebar-divider {
+            height: 1px;
+            background: rgba(232, 228, 218, 0.16);
+            margin-top: 2rem;
+            transform: scaleX(0);
+            transform-origin: left;
+            animation: drawLine 1.4s var(--ease) 0.55s forwards;
+        }
+
+        .nav-links {
+            margin-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.05rem;
+        }
+
+        .nav-links a {
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 1.08rem;
+            letter-spacing: 0.03em;
+            position: relative;
+            display: inline-block;
+            width: fit-content;
+            transition: color 0.5s var(--ease), padding-left 0.5s var(--ease);
+        }
+
+        /* Underline sweeps in on hover, tinted to that section's accent */
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            left: 0; bottom: -5px;
+            width: 100%; height: 1px;
+            background-color: var(--accent);
+            transform: scaleX(0);
+            transform-origin: bottom right;
+            transition: transform 0.6s var(--ease);
+        }
+        .nav-links a:hover { color: var(--sidebar-text-hover); }
+        .nav-links a:hover::after { transform: scaleX(1); transform-origin: bottom left; }
+
+        /* Active section: a coloured dash slides in and the label steps aside */
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 50%;
+            width: 0.6rem; height: 1px;
+            background: var(--accent);
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+        }
+        .nav-links a.active { color: #fff; padding-left: 1.15rem; }
+        .nav-links a.active::before { opacity: 1; transform: translateX(0); }
+        .nav-links a.active::after { transform: scaleX(1); }
+
+        .contact-info {
+            margin-top: auto;
+            padding-top: 2.5rem;
+            font-size: 0.92rem;
+            color: var(--sidebar-muted);
+            line-height: 1.75;
+        }
+        .contact-info a {
+            color: var(--sidebar-muted);
+            text-decoration: none;
+            border-bottom: 1px solid rgba(150, 161, 174, 0.35);
+            transition: color 0.35s ease, border-color 0.35s ease;
+        }
+        .contact-info a:hover { color: #fff; border-bottom-color: #fff; }
+
+        /* Reading-progress line, tinted to the current section */
+        .progress-line {
+            position: fixed;
+            top: 0; left: 329px;
+            width: 2px; height: 100vh;
+            background: var(--accent);
+            transform: scaleY(0);
+            transform-origin: top;
+            transition: background-color 1s var(--ease);
+            z-index: 60;
+            pointer-events: none;
+        }
+
+        /* ============================================================
+           MAIN CONTENT
+           ============================================================ */
+        .main-content {
+            margin-left: 330px;
+            padding: 5rem 5rem 9rem 5rem;
+            width: calc(100% - 330px);
+            max-width: 1060px;
+        }
+
+        .content-section { margin-bottom: 6.5rem; padding-top: 2rem; }
+
+        /* --- Orchestrated reveal. Slower, and it replays on the way back up. --- */
+        .content-section > * {
+            opacity: 0;
+            transform: translateY(26px);
+            transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease);
+        }
+        .content-section.in > * { opacity: 1; transform: translateY(0); }
+
+        .content-section.in > *:nth-child(1) { transition-delay: 0.00s; }
+        .content-section.in > *:nth-child(2) { transition-delay: 0.14s; }
+        .content-section.in > *:nth-child(3) { transition-delay: 0.28s; }
+        .content-section.in > *:nth-child(4) { transition-delay: 0.42s; }
+        .content-section.in > *:nth-child(5) { transition-delay: 0.56s; }
+        .content-section.in > *:nth-child(6) { transition-delay: 0.70s; }
+        .content-section.in > *:nth-child(7) { transition-delay: 0.84s; }
+        .content-section.in > *:nth-child(8) { transition-delay: 0.98s; }
+
+        /* Small coloured label above each heading */
+        .eyebrow {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            color: var(--accent);
+            margin-bottom: 0.9rem;
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            font-size: 2.85rem;
+            font-weight: 600;
+            letter-spacing: -0.012em;
+            margin: 0 0 2.1rem 0;
+            padding-bottom: 1.15rem;
+            color: var(--ink);
+            position: relative;
+            text-wrap: balance;
+        }
+
+        /* Signature: the accent rule draws itself as the section arrives */
+        h2::after {
+            content: '';
+            position: absolute;
+            left: 0; bottom: 0;
+            width: 62px; height: 2px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 1.3s var(--ease) 0.4s;
+        }
+        .content-section.in h2::after { transform: scaleX(1); }
+
+        h3 {
+            font-family: var(--font-display);
+            font-size: 1.62rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin: 2.5rem 0 1.1rem 0;
+        }
+
+        /* --- Justified text, done properly: hyphenation prevents the gappy
+               word-spacing that makes plain justify look messy. --- */
+        p, li {
+            text-align: justify;
+            text-justify: inter-word;
+            hyphens: auto;
+            -webkit-hyphens: auto;
+            overflow-wrap: break-word;
+        }
+
+        p {
+            font-size: 1.24rem;
+            line-height: 1.72;
+            margin-bottom: 1.5rem;
+            color: var(--body-text);
+        }
+
+        .lead { font-size: 1.32rem; line-height: 1.7; }
+
+        ul {
+            font-size: 1.24rem;
+            line-height: 1.72;
+            margin-bottom: 1.5rem;
+            padding-left: 1.4rem;
+        }
+        li { margin-bottom: 0.75rem; }
+        ul li::marker { color: var(--accent); }
+
+        a.content-link {
+            color: var(--link);
+            text-decoration: none;
+            position: relative;
+            border-bottom: 1px solid rgba(42, 90, 143, 0.3);
+            transition: color 0.4s ease, border-color 0.4s ease;
+        }
+        a.content-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+        /* ============================================================
+           EXPERIENCE TIMELINE
+           Dates are a genuine sequence, so a drawn rail earns its place:
+           it fills as you scroll and each marker lights when reached.
+           ============================================================ */
+        .timeline { position: relative; padding-left: 2.4rem; margin-top: 0.5rem; }
+
+        .rail {
+            position: absolute;
+            left: 5px; top: 0.55rem; bottom: 0.55rem;
+            width: 1px;
+            background: var(--hairline);
+        }
+        .rail-fill {
+            display: block;
+            width: 100%; height: 100%;
+            background: var(--accent);
+            transform: scaleY(0);
+            transform-origin: top;
+        }
+
+        .tl-item { position: relative; margin-bottom: 2.75rem; }
+        .tl-item:last-child { margin-bottom: 0; }
+
+        .tl-item::before {
+            content: '';
+            position: absolute;
+            left: -2.4rem; top: 0.62rem;
+            width: 11px; height: 11px;
+            border-radius: 50%;
+            background: var(--paper);
+            border: 1px solid var(--hairline);
+            transition: background-color 0.6s var(--ease), border-color 0.6s var(--ease), transform 0.6s var(--ease);
+        }
+        .tl-item.lit::before {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: scale(1.25);
+        }
+
+        .tl-role {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin: 0 0 0.2rem 0;
+            text-align: left;
+        }
+        .tl-meta {
+            font-size: 0.95rem;
+            letter-spacing: 0.03em;
+            color: #6E7480;
+            margin-bottom: 0.9rem;
+            text-align: left;
+        }
+        .tl-meta .org { color: var(--accent); font-weight: 600; }
+        .tl-item ul { margin-bottom: 0.75rem; font-size: 1.15rem; }
+        .tl-item ul li { margin-bottom: 0.55rem; }
+
+        .projects {
+            font-size: 1.05rem;
+            color: #55585F;
+            border-left: 2px solid var(--hairline);
+            padding-left: 1rem;
+            margin-top: 1rem;
+            text-align: left;
+            hyphens: none;
+        }
+        .projects strong {
+            display: block;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--accent);
+            margin-bottom: 0.45rem;
+            font-weight: 600;
+        }
+
+        /* ============================================================
+           EDUCATION / PUBLICATIONS / SKILLS
+           ============================================================ */
+        .degree { margin-bottom: 2.25rem; }
+        .degree-title {
+            font-family: var(--font-display);
+            font-size: 1.45rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin: 0 0 0.15rem 0;
+            text-align: left;
+        }
+        .degree-meta {
+            font-size: 0.95rem;
+            color: #6E7480;
+            margin-bottom: 0.7rem;
+            letter-spacing: 0.03em;
+            text-align: left;
+        }
+        .degree-meta .org { color: var(--accent); font-weight: 600; }
+
+        .publication-list {
+            list-style: none;
+            padding-left: 0;
+            font-variant-numeric: oldstyle-num;
+        }
+        .publication-list li {
+            padding-left: 2rem;
+            text-indent: -2rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.5s var(--ease);
+        }
+        .publication-list li:hover { transform: translateX(6px); }
+
+        /* --- Portrait: unveils upward, image settles from a slow scale --- */
+        .portrait {
+            float: right;
+            width: 280px;
+            margin: 0.4rem 0 1.75rem 2.75rem;
+            padding: 0;
+            overflow: hidden;
+            box-shadow: 0 0 0 1px var(--hairline), 0 22px 44px -24px rgba(20, 22, 26, 0.4);
+        }
+        .content-section > .portrait {
+            opacity: 1;
+            transform: none;
+            clip-path: inset(0 0 100% 0);
+            transition: clip-path 1.2s var(--ease) 0.15s;
+        }
+        .content-section.in > .portrait { clip-path: inset(0 0 0 0); }
+
+        .portrait img {
+            display: block;
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            transform: scale(1.08);
+            transition: transform 1.8s var(--ease) 0.15s;
+        }
+        .content-section.in .portrait img { transform: scale(1); }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 980px) {
+            body { flex-direction: column; }
+            .sidebar { position: relative; width: 100%; height: auto; padding: 2.5rem 1.75rem; }
+            .sidebar h1 { font-size: 2.5rem; }
+            .nav-links { margin-top: 1.6rem; flex-direction: row; flex-wrap: wrap; gap: 0.9rem 1.5rem; }
+            .nav-links a.active { padding-left: 0.95rem; }
+            .contact-info { margin-top: 2.25rem; padding-top: 0; }
+            .main-content { margin-left: 0; width: 100%; max-width: none; padding: 2.5rem 1.5rem 4rem; }
+            .progress-line { display: none; }
+            h2 { font-size: 2.2rem; }
+            p, ul { font-size: 1.14rem; }
+            .lead { font-size: 1.2rem; }
+            .timeline { padding-left: 1.65rem; }
+            .tl-item::before { left: -1.65rem; }
+            .portrait { float: none; width: 100%; max-width: 300px; margin: 0 auto 2rem auto; }
+        }
+
+        /* Below 600px the column is too narrow to justify without gaps.
+           TO FORCE JUSTIFIED TEXT EVERYWHERE: delete this whole block. */
+        @media (max-width: 600px) {
+            p, li { text-align: left; }
+        }
+
+        /* ============================================================
+           PAGE-LOAD SEQUENCE
+           ============================================================ */
+        @keyframes riseIn {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes drawLine {
+            from { transform: scaleX(0); }
+            to   { transform: scaleX(1); }
+        }
+
+        .sidebar h1, .sidebar .subtitle, .nav-links a, .contact-info {
+            opacity: 0;
+            animation: riseIn 1.25s var(--ease) forwards;
+        }
+        .sidebar h1                       { animation-delay: 0.12s; }
+        .nav-links a:nth-child(1) { animation-delay: 0.48s; }
+        .nav-links a:nth-child(2) { animation-delay: 0.60s; }
+        .nav-links a:nth-child(3) { animation-delay: 0.72s; }
+        .nav-links a:nth-child(4) { animation-delay: 0.84s; }
+        .nav-links a:nth-child(5) { animation-delay: 0.96s; }
+        .contact-info             { animation-delay: 1.26s; }
+
+        /* ============================================================
+           ACCESSIBILITY
+           ============================================================ */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            html { scroll-behavior: auto; }
+            .content-section > *,
+            .sidebar h1, .sidebar .subtitle, .nav-links a, .contact-info {
+                opacity: 1 !important; transform: none !important;
+            }
+            .sidebar-divider, h2::after { transform: scaleX(1) !important; }
+            .rail-fill { transform: scaleY(1) !important; }
+        }
+
+        a:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div>
+            <h1>Michael<br>Tambunan</h1>
+            <div class="sidebar-divider"></div>
+        </div>
+
+        <nav class="nav-links">
+            <a href="#about" class="nav-item">About</a>
+            <a href="#experience" class="nav-item">Experience</a>
+            <a href="#education" class="nav-item">Education</a>
+            <a href="#publications" class="nav-item">Publications</a>
+            <a href="#contact" class="nav-item">Contact</a>
+        </nav>
+
+        <div class="contact-info">
+            <a href="mailto:michaelloreantz@gmail.com">michaelloreantz@gmail.com</a><br>
+            (+65) 8371 6175<br>
+            <a href="https://linkedin.com/in/michaelloreantz">linkedin.com/in/michaelloreantz</a><br><br>
+            Singapore
+        </div>
+    </aside>
+
+    <div class="progress-line" id="progressLine"></div>
+
+    <main class="main-content">
+
+        <!-- ABOUT -->
+        <section id="about" class="content-section" style="--accent: var(--a-ocean);">
+            <div class="eyebrow">Background</div>
+            <h2>About</h2>
+            <p class="lead">
+                I am a structural engineer by training with a wide range of experience across major multidisciplinary construction projects in Singapore and Indonesia. My background spans technical design, client advisory, feasibility studies, construction support, and design reviews, working with government bodies and international development clients.
+            </p>
+            <p>
+                I hold a cum laude double degree (MEng and BEng in Structural Engineering) from Universitas Indonesia and am a Graduate Member of the Institution of Structural Engineers (IStructE). I am currently pursuing doctoral research, and remain actively engaged with the engineering practice.
+            </p>
+            <p>
+                I am keen to bring technical depth and hands-on project experience to challenging structural engineering roles, whether in design, advisory, or project delivery.
+            </p>
+        </section>
+
+        <!-- EXPERIENCE -->
+        <section id="experience" class="content-section" style="--accent: var(--a-gold);">
+            <div class="eyebrow">Practice</div>
+            <h2>Experience</h2>
+
+            <div class="timeline" id="timeline">
+                <div class="rail"><span class="rail-fill" id="railFill"></span></div>
+
+                <div class="tl-item">
+                    <div class="tl-role">Project Coordinator</div>
+                    <div class="tl-meta"><span class="org">Mott MacDonald</span> &middot; Jakarta, Indonesia &middot; July 2025 &ndash; July 2026</div>
+                    <ul>
+                        <li>Maintained the client technical relationship with Penta Ocean&ndash;Bachy Soletanche Joint Venture (PBJV) on Singapore's S$7.47 billion North-South Corridor (NSC), including contract N105 &mdash; the most technically demanding contract on the NSC, where tunnel sections were designed to cross an existing MRT line at tight clearances.</li>
+                        <li>Provided construction support spanning design optimisation, construction staging reviews, design strengthening, and impact assessments. Secured multiple Variation Orders including strutting omissions, raker strut designs, temporary deck removal sequencing, rock blasting impact optimisation, transfer beam and slab designs, piling omissions, and construction incident reviews.</li>
+                        <li>Managed structural drawing submissions and design approval on behalf of the Qualified Person (QPD) under Singapore's construction regulations, resolving design inquiries with the Land Transport Authority and Accredited Checkers.</li>
+                        <li>Coordinated teams of engineers, checkers, and drafters across offices in Singapore, Thailand, Malaysia, and India, managing resource allocation and submission schedules across concurrent design packages.</li>
+                        <li>Developed automation tools for data visualisation and non-linear sectional analysis of RC members, enabling designs beyond conventional code provisions &mdash; reducing calculation time by 40&ndash;60% and achieving reinforcement savings of up to 25&ndash;30%.</li>
+                        <li>Contributed to Mott MacDonald's Digital Practice on office-wide in-house design tools through verification and validation, calculation benchmarking, error identification, and stress-testing.</li>
+                    </ul>
+                </div>
+
+                <div class="tl-item">
+                    <div class="tl-role">Civil and Structural Engineer</div>
+                    <div class="tl-meta"><span class="org">Mott MacDonald</span> &middot; Jakarta, Indonesia &middot; July 2024 &ndash; July 2026</div>
+                    <ul>
+                        <li>Designed transport civil infrastructure including stacked cut-and-cover tunnels, prestressed concrete bridges, composite steel box-girders, lead rubber bearing seismic isolators, retaining walls, abutments, piers, and steel trusses &mdash; complying with ASCE, ACI, AASHTO, AISC, Eurocode, and SNI.</li>
+                        <li>Delivered structural design of commercial and mixed-use buildings up to 10 storeys, covering both gravity and lateral load-resisting systems.</li>
+                    </ul>
+                    <div class="projects">
+                        <strong>Selected Projects</strong>
+                        N101 &amp; N105 Singapore North-South Corridor Underground Tunnels &middot; DE152 Changi Airport Underground Roadworks &middot; Bandung Intra Urban Toll Road and Pejagan&ndash;Cilacap Toll Road &middot; LRT Bandung Raya &middot; Millennium Challenge Corporation USA (Palembang &amp; Manado) &middot; Green Cities and Infrastructure UK (Kota Tua Jakarta)
+                    </div>
+                </div>
+
+                <div class="tl-item">
+                    <div class="tl-role">Structural Engineer, Independent Consultant</div>
+                    <div class="tl-meta"><span class="org">Independent Consultancies</span> &middot; Jakarta, Indonesia &middot; January 2023 &ndash; July 2025</div>
+                    <ul>
+                        <li>Provided structural design and advisory services to state-owned enterprises, private developers, and architectural firms across the full project lifecycle &mdash; from feasibility studies through detailed design to construction support.</li>
+                        <li>Design portfolio included a three-storey steel Special Moment Frame parking structure, dynamic machine foundations, and punching shear assessments.</li>
+                        <li>Supervised drafting teams and reviewed drawings against design approach, constructability requirements, and applicable standards.</li>
+                        <li>Led site surveys, soil investigations, and field meetings as the main technical contact for clients.</li>
+                    </ul>
+                    <div class="projects">
+                        <strong>Selected Projects</strong>
+                        DPR RI Nusantara 1 &middot; DLH DKI Jakarta Refuse Derived Fuel Plant Phase 2 &middot; RSPAD Gatot Subroto Hospital Expansion &middot; Various residential and commercial landed projects
+                    </div>
+                </div>
+
+                <div class="tl-item">
+                    <div class="tl-role">Research Assistant, Civil Engineering</div>
+                    <div class="tl-meta"><span class="org">Universitas Indonesia</span> &middot; West Java, Indonesia &middot; January 2021 &ndash; July 2024</div>
+                    <ul>
+                        <li>Performed non-linear assessment &mdash; time history and pushover analysis &mdash; of a 12-storey RC laboratory building for the DTS UI Laboratory Project.</li>
+                        <li>Developed MATLAB finite element programs for 1D, 2D (membrane, plate, and shell), and 3D elements, contributing to improvements in the DKMQ24 shell element formulation.</li>
+                        <li>Assisted in running the Laboratory of Structures and Materials and the Laboratory of Fluid Dynamics and Hydrology.</li>
+                        <li>Directed lectures, prepared solution manuals, and invigilated exams across Structural Analysis, Concrete and Steel Design, and Applied Mathematics &mdash; coordinating 50 teaching assistants and approximately 400 students per semester over two and a half years.</li>
+                    </ul>
+                </div>
+
+                <div class="tl-item">
+                    <div class="tl-role">Intern</div>
+                    <div class="tl-meta"><span class="org">PT. Adhi Karya, Tbk.</span> &middot; Jakarta, Indonesia &middot; July 2022 &ndash; September 2022</div>
+                    <ul>
+                        <li>Supervised construction quality control at Indonesia Arena in Senayan, Jakarta &mdash; an IDR 639 billion, 16,500-seat sports venue for the 2023 FIBA Basketball World Cup. Works covered reinforced concrete, structural steel, curved members, and spaceframe construction.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>EERI Seismic Design Competition 2022</h3>
+            <p>
+                As Structural Team Lead, I led the Universitas Indonesia team against 32 universities &mdash; including Stanford, UC Berkeley, and UCLA &mdash; finishing in the top 10 and winning the Best Poster Award as the first team from Southeast Asia to compete. The entry was a 19-storey balsa tower, developed through ground motion processing, time history analysis in ETABS and MATLAB, and dynamic prototype testing with shaking tables and accelerometers.
+            </p>
+        </section>
+
+        <!-- EDUCATION -->
+        <section id="education" class="content-section" style="--accent: var(--a-copper);">
+            <div class="eyebrow">Training</div>
+            <h2>Education</h2>
+
+            <div class="degree">
+                <div class="degree-title">Doctor of Philosophy, Civil and Environmental Engineering</div>
+                <div class="degree-meta"><span class="org">National University of Singapore</span> &middot; ongoing</div>
+                <p>Research in structural dynamics and optimisation for offshore floating energy structures. Contributing reviewer for <em>Ocean Engineering</em> publications.</p>
+            </div>
+
+            <div class="degree">
+                <div class="degree-title">Master of Engineering, Structural Engineering</div>
+                <div class="degree-meta"><span class="org">Universitas Indonesia</span> &middot; GPA 3.84/4.00 &middot; Cum laude &middot; Fast-track double degree (top 5% of cohort)</div>
+                <p>Thesis: <em>Seismic Design Evaluation with a Performance-Based Seismic Design Approach &mdash; Case Study: Laboratory Building with Post-tensioned Flat Slab System.</em> Research grantee, with the resulting paper published in the <em>International Journal of Engineering and Technology Innovation</em> (Scopus Q3).</p>
+            </div>
+
+            <div class="degree">
+                <div class="degree-title">Bachelor of Engineering, Civil Engineering</div>
+                <div class="degree-meta"><span class="org">Universitas Indonesia</span> &middot; GPA 3.77/4.00 &middot; Cum laude</div>
+                <p>Thesis: <em>Skybridge Impact Evaluation on Multi-Tower Structure Analysis and Design with BIM Integration.</em> Research grantee, with the resulting paper presented at the International Symposium on Infrastructure Development 2023 (Scopus-indexed).</p>
+            </div>
+        </section>
+
+        <!-- PUBLICATIONS -->
+        <section id="publications" class="content-section" style="--accent: var(--a-ocean);">
+            <div class="eyebrow">Peer Reviewed</div>
+            <h2>Publications</h2>
+
+            <ul class="publication-list">
+                <li>Tambunan et al. (2024). Optimizing seismic design of multi-tower building through sky bridge isolation system and BIM integration: a case study perspective. <em>International Journal of Engineering and Technology Innovation.</em> <a href="https://doi.org/10.46604/ijeti.2024.13409" class="content-link">10.46604/ijeti.2024.13409</a></li>
+                <li>Tambunan et al. (2023). Evaluating the impact of skybridge on analysis, design, and BIM integration of a multi-tower structure. <em>6th International Symposium on Infrastructure Development.</em> <a href="https://doi.org/10.4028/p-eP5v2D" class="content-link">10.4028/p-eP5v2D</a></li>
+            </ul>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact" class="content-section" style="--accent: var(--a-gold);">
+            <div class="eyebrow">Get In Touch</div>
+            <h2>Contact</h2>
+            <p>
+                I am available for structural engineering consultancies, design work, and project collaboration. The quickest route is email &mdash; <a href="mailto:michaelloreantz@gmail.com" class="content-link">michaelloreantz@gmail.com</a> &mdash; or reach me on <a href="https://linkedin.com/in/michaelloreantz" class="content-link">LinkedIn</a>.
+            </p>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const sections = document.querySelectorAll('.content-section');
+            const navLinks = document.querySelectorAll('.nav-item');
+            const line     = document.getElementById('progressLine');
+            const timeline = document.getElementById('timeline');
+            const railFill = document.getElementById('railFill');
+            const tlItems  = document.querySelectorAll('.tl-item');
+
+            /* 1. Reveal on enter — and REPLAY when scrolled back to.
+                  Sections only reset once fully clear of the viewport, so
+                  nothing flickers while you're reading it. */
+            const reveal = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in');
+                    } else {
+                        const r = entry.boundingClientRect;
+                        if (r.top > window.innerHeight || r.bottom < 0) {
+                            entry.target.classList.remove('in');
+                        }
+                    }
+                });
+            }, { threshold: 0.10, rootMargin: "0px 0px -50px 0px" });
+
+            sections.forEach(s => reveal.observe(s));
+
+            /* 2. Scrollspy — nav marker and progress line adopt the
+                  current section's accent colour. */
+            const spy = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const accent = getComputedStyle(entry.target).getPropertyValue('--accent');
+                    navLinks.forEach(l => { l.classList.remove('active'); l.style.removeProperty('--accent'); });
+                    const link = document.querySelector('.nav-item[href="#' + entry.target.id + '"]');
+                    if (link) {
+                        link.classList.add('active');
+                        link.style.setProperty('--accent', accent.trim());
+                    }
+                    line.style.background = accent.trim();
+                });
+            }, { threshold: 0, rootMargin: "-25% 0px -55% 0px" });
+
+            sections.forEach(s => spy.observe(s));
+            if (navLinks.length) navLinks[0].classList.add('active');
+
+            /* 3. Continuous scroll work, batched into one animation frame:
+                  progress line, timeline rail, marker lighting, heading drift. */
+            let queued = false;
+
+            const onScroll = () => {
+                const vh = window.innerHeight;
+
+                /* progress line */
+                const max = document.documentElement.scrollHeight - vh;
+                const ratio = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
+                line.style.transform = 'scaleY(' + ratio.toFixed(4) + ')';
+
+                /* timeline rail fills as you read through the section */
+                if (timeline && railFill) {
+                    const r = timeline.getBoundingClientRect();
+                    const trigger = vh * 0.55;
+                    let p = (trigger - r.top) / r.height;
+                    p = Math.min(Math.max(p, 0), 1);
+                    railFill.style.transform = 'scaleY(' + p.toFixed(4) + ')';
+
+                    tlItems.forEach(item => {
+                        const ir = item.getBoundingClientRect();
+                        if (ir.top < trigger) item.classList.add('lit');
+                        else item.classList.remove('lit');
+                    });
+                }
+
+                queued = false;
+            };
+
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            if (!reduceMotion) {
+                window.addEventListener('scroll', () => {
+                    if (!queued) { queued = true; requestAnimationFrame(onScroll); }
+                }, { passive: true });
+                window.addEventListener('resize', onScroll, { passive: true });
+                onScroll();
+            }
+        });
+    </script>
+</body>
+</html>
