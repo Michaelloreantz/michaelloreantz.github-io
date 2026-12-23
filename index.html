@@ -3,14 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%23E67E22'/></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%2317696B'/></svg>">
     <title>Michael Loreantz</title>
-    <meta name="description" content="PhD candidate at the National University of Singapore researching structural dynamics and optimisation of offshore floating energy structures.">
+    <meta name="description" content="Structural engineer and PhD student at the National University of Singapore, researching the structural dynamics of offshore slender structures with seabed interaction.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 
+    <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.className = 'motion';</script>
     <style>
         :root {
             --sidebar-bg: #16222E;
@@ -22,15 +23,10 @@
             --body-text: #33353A;
             --hairline: #E5DFD2;
 
-            /* Section accent palette. Drawn from the subject's world:
-               ocean teal for offshore work, structural steel blue, gold, copper. */
-            --a-gold:   #B08D28;
-            --a-ocean:  #17696B;
-            --a-indigo: #33518F;
-            --a-copper: #9C5430;
-
-            --accent: var(--a-gold);   /* per-section override */
-            --link: #2A5A8F;
+            /* One accent: ocean teal. The brighter one is for the navy, where the deep one is too dark. */
+            --accent: #17696B;
+            --accent-bright: #46ACAA;
+            --link: #17696B;
 
             --font-display: 'Cormorant Garamond', "Palatino Linotype", Palatino, serif;
             --font-body: 'EB Garamond', "Palatino Linotype", "Book Antiqua", Palatino, serif;
@@ -56,6 +52,7 @@
            SIDEBAR
            ============================================================ */
         .sidebar {
+            --accent: var(--accent-bright);
             width: 330px;
             background-color: var(--sidebar-bg);
             color: var(--sidebar-text);
@@ -94,7 +91,7 @@
             margin-top: 2rem;
             transform: scaleX(0);
             transform-origin: left;
-            animation: drawLine 1.4s var(--ease) 0.55s forwards;
+            animation: drawLine 1.4s var(--ease) 0.2s forwards;
         }
 
         .nav-links {
@@ -144,6 +141,8 @@
         .nav-links a.active::before { opacity: 1; transform: translateX(0); }
         .nav-links a.active::after { transform: scaleX(1); }
 
+        .bar-name, .here { display: none; }
+
         .contact-info {
             margin-top: auto;
             padding-top: 2.5rem;
@@ -165,7 +164,7 @@
             top: 0; left: 329px;
             width: 2px; height: 100vh;
             background: var(--accent);
-            transform: scaleY(0);
+            transform: scaleY(var(--read, 0));
             transform-origin: top;
             transition: background-color 1s var(--ease);
             z-index: 60;
@@ -179,28 +178,20 @@
             margin-left: 330px;
             padding: 5rem 5rem 9rem 5rem;
             width: calc(100% - 330px);
-            max-width: 1060px;
+            max-width: 930px;
         }
 
         .content-section { margin-bottom: 6.5rem; padding-top: 2rem; }
 
-        /* --- Orchestrated reveal. Slower, and it replays on the way back up. --- */
-        .content-section > * {
-            opacity: 0;
-            transform: translateY(26px);
-            transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease);
-        }
-        .content-section.in > * { opacity: 1; transform: translateY(0); }
+        /* While the navy folds away the page waits, still, in its final place: it sticks at --rest for as
+           long as its wrapper has room below it, which is the height of ::after. Then it scrolls straight up. */
+        .hold { width: 100%; min-width: 0; }
+        .motion .hold::after { content: ''; display: block; height: 100vh; }
+        .motion .main-content { position: sticky; top: var(--rest, 0px); }
+        .content-section:focus { outline: none; }
 
-        .content-section.in > *:nth-child(1) { transition-delay: 0.00s; }
-        .content-section.in > *:nth-child(2) { transition-delay: 0.14s; }
-        .content-section.in > *:nth-child(3) { transition-delay: 0.28s; }
-        .content-section.in > *:nth-child(4) { transition-delay: 0.42s; }
-        .content-section.in > *:nth-child(5) { transition-delay: 0.56s; }
-        .content-section.in > *:nth-child(6) { transition-delay: 0.70s; }
-        .content-section.in > *:nth-child(7) { transition-delay: 0.84s; }
-        .content-section.in > *:nth-child(8) { transition-delay: 0.98s; }
-
+        /* --- Every piece is moved by the scroll itself (see the script at the end): no timers. --- */
+        
         /* Small coloured label above each heading */
         .eyebrow {
             font-size: 0.72rem;
@@ -234,7 +225,16 @@
             transform-origin: left;
             transition: transform 1.3s var(--ease) 0.4s;
         }
-        .content-section.in h2::after { transform: scaleX(1); }
+        h2::after { transition: none; }
+        .motion h2::after { transform: scaleX(var(--f, 0)); }
+        html:not(.motion) h2::after { transform: scaleX(1); }
+
+        /* Headings come up from behind their own line */
+        h2 .ln { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+        h2 .ln > span { display: inline-block; transform: translateY(calc((1 - var(--f, 0)) * 115%)); }
+
+        /* The timeline's marks come with their entry */
+        .motion .tl-item::before { opacity: var(--f, 0); }
 
         h3 {
             font-family: var(--font-display);
@@ -276,7 +276,7 @@
             color: var(--link);
             text-decoration: none;
             position: relative;
-            border-bottom: 1px solid rgba(42, 90, 143, 0.3);
+            border-bottom: 1px solid rgba(23, 105, 107, 0.35);
             transition: color 0.4s ease, border-color 0.4s ease;
         }
         a.content-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
@@ -396,29 +396,66 @@
         /* --- Portrait: unveils upward, image settles from a slow scale --- */
         .portrait {
             float: right;
-            width: 280px;
-            margin: 0.4rem 0 1.75rem 2.75rem;
+            width: 236px;
+            aspect-ratio: 4 / 5;
+            margin: 0.5rem 0 1.5rem 2.75rem;
             padding: 0;
             overflow: hidden;
             box-shadow: 0 0 0 1px var(--hairline), 0 22px 44px -24px rgba(20, 22, 26, 0.4);
         }
-        .content-section > .portrait {
-            opacity: 1;
-            transform: none;
-            clip-path: inset(0 0 100% 0);
-            transition: clip-path 1.2s var(--ease) 0.15s;
-        }
-        .content-section.in > .portrait { clip-path: inset(0 0 0 0); }
+        .portrait { box-shadow: 0 0 0 1px var(--hairline); }
 
         .portrait img {
             display: block;
             width: 100%;
-            height: auto;
+            height: 100%;
             object-fit: cover;
-            transform: scale(1.08);
-            transition: transform 1.8s var(--ease) 0.15s;
         }
-        .content-section.in .portrait img { transform: scale(1); }
+
+        /* Ventures: large names; the rule sweeps across on hover */
+        .ventures { margin-top: 2.25rem; border-top: 1px solid var(--hairline); }
+        .venture { position: relative; display: grid; grid-template-columns: 170px 1fr auto; gap: 0.1rem 2.25rem; align-items: baseline; padding: 1.5rem 0 1.4rem; border-bottom: 1px solid var(--hairline); color: inherit; text-decoration: none; }
+        .venture::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 100%; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform 0.8s var(--ease); }
+        .venture:hover::after, .venture:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+        .v-name { font-family: var(--font-display); font-size: 2.3rem; font-weight: 600; line-height: 1.15; color: var(--ink); transition: transform 0.8s var(--ease), color 0.5s ease; }
+        .venture:hover .v-name { transform: translateX(14px); color: var(--accent); }
+        .v-name, .v-link { align-self: end; }
+        .v-what { grid-area: 2 / 2; align-self: start; font-size: 1.12rem; color: #6E7480; }
+        .venture svg { grid-row: 1 / 3; align-self: center; width: 100%; fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
+        .venture svg path { vector-effect: non-scaling-stroke; }
+        .venture .thin { stroke: #A3ABB4; stroke-width: 1; }
+        .venture .wash { fill: var(--accent); fill-opacity: 0.1; stroke: none; }
+        .venture .dots { fill: var(--accent); stroke: none; }
+        .venture svg .acc { stroke: var(--accent); stroke-width: 2.2; stroke-linecap: butt; vector-effect: none; stroke-dasharray: 1 1; }
+        .motion .venture .acc { stroke-dashoffset: calc(1 - var(--draw, 0)); }
+        .motion .venture:hover .acc { animation: ink 1.4s cubic-bezier(0.45, 0, 0.2, 1); }
+        @keyframes ink { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+        .v-link { font-size: 1.08rem; color: var(--link); }
+
+        /* ============================================================
+           THE OPENING
+           The navy fills the window, then folds back into the sidebar
+           as you scroll. --p runs from 0 (open) to 1 (sidebar).
+           ============================================================ */
+        .veil, .cue, .opening { display: none; }
+        .motion .veil { display: block; position: fixed; inset: 0; background: var(--sidebar-bg); z-index: 40; clip-path: inset(0 calc((100% - 330px) * var(--p, 0)) 0 0); }
+        .veil canvas { display: block; width: 100%; height: 100%; opacity: calc(1.2 - 1.5 * var(--p, 0)); }
+        .motion .sidebar { background: transparent; }
+        .motion .opening { display: block; font-size: 1.32rem; line-height: 1.5; color: #C3CAD2; text-align: left; hyphens: none; margin: 0; }
+        .motion .cue { display: flex; align-items: center; gap: 0.9rem; width: fit-content; margin-top: 1.5rem; color: #fff; text-decoration: none; font-size: 1.1rem; pointer-events: auto; }
+        .cue svg { width: 12px; height: 34px; fill: none; stroke: currentColor; animation: nudge 2.6s ease-in-out infinite; }
+        @keyframes nudge { 50% { transform: translateY(7px); } }
+        @media (min-width: 981px) {
+            }
+        @media (min-width: 981px) {
+            .motion body { display: block; }
+            .motion .sidebar h1 { transform-origin: 0 0; }
+            .motion .sidebar:not(.docked) { overflow: visible; pointer-events: none; }
+            .motion .opening { position: fixed; left: 8vw; top: var(--ot, 60vh); width: min(30rem, 42vw); opacity: calc(1 - 3 * var(--p, 0)); transform: translateY(calc(var(--p, 0) * -60px)); }
+            .motion .nav-links, .motion .contact-info, .motion .sidebar-divider { opacity: calc((var(--p, 0) - 0.95) * 20); }
+            .motion .sidebar:not(.near) .nav-links, .motion .sidebar:not(.near) .contact-info, .motion .docked .opening { visibility: hidden; }
+            .motion .sidebar:not(.docked) ~ .progress-line { visibility: hidden; }
+        }
 
         /* Footer is desktop-hidden; it only exists for the stacked layout */
         .site-footer { display: none; }
@@ -428,16 +465,33 @@
            ============================================================ */
         @media (max-width: 980px) {
             body { flex-direction: column; }
+            html { scroll-padding-top: var(--bar, 0px); }
+            /* The header sticks by its foot: everything above the name and the menu scrolls off, those two
+               stay. --bar is their height, --stick what is above them (see the script on the header). */
             .sidebar {
-                position: relative;
+                position: sticky;
+                top: var(--stick, auto);
                 width: 100%;
                 height: auto;
-                padding: 2.25rem 1.75rem 1.75rem;
+                padding: 2.25rem 1.75rem 0;
+                overflow: visible;
             }
+            .sidebar::before { content: ''; position: absolute; inset: auto 0 0 0; height: var(--bar, 0px); background: var(--sidebar-bg); z-index: -1; }
+            .bar-name { display: block; width: fit-content; margin-top: 1rem; font-family: var(--font-display); font-size: 1.8rem; font-weight: 600; letter-spacing: -0.015em; line-height: 0.94; color: #fff; text-decoration: none; opacity: var(--docked, 0); }
+            .here { display: block; }
+            .bar-name span { display: inline-block; }
             .sidebar h1 { font-size: 2.5rem; margin-bottom: 0; }
             .sidebar-divider { margin-top: 1.5rem; }
-            .nav-links { margin-top: 1.4rem; flex-direction: row; flex-wrap: wrap; gap: 0.9rem 1.5rem; }
-            .nav-links a.active { padding-left: 0.95rem; }
+            /* one row; where it is wider than the screen it slides, and fades at the side that has more */
+            .nav-links { position: relative; margin: 0.2rem -1.75rem 0; padding: 0 1.75rem; flex-direction: row; gap: 1.45rem; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; --l: 0; --r: 0;
+                mask-image: linear-gradient(90deg, transparent, #000 calc(var(--l) * 44px), #000 calc(100% - var(--r) * 44px), transparent); }
+            .nav-links::-webkit-scrollbar { display: none; }
+            .nav-links a { flex: none; padding-block: 0.6rem 0.95rem; font-size: 1.05rem; line-height: 1.3; color: var(--sidebar-muted); }
+            .nav-links a::before, .nav-links a::after { display: none; }
+            .nav-links a.active { padding-left: 0; color: #fff; }
+            /* one mark for where you are: it glides along the header's edge from section to section */
+            .here { position: absolute; left: 0; bottom: 0; width: 100px; height: 2px; background: var(--accent); transform-origin: 0 0; transition: transform 0.4s var(--ease); }
+            @media (prefers-reduced-motion: reduce) { .here { transition: none; } }
 
             /* Contacts move out of the header and down to the footer */
             .sidebar .contact-info { display: none; }
@@ -459,20 +513,63 @@
             }
             .site-footer a:hover { color: #fff; border-bottom-color: #fff; }
 
-            .main-content { margin-left: 0; width: 100%; max-width: none; padding: 2.5rem 1.5rem 4rem; }
+            .main-content { margin-left: 0; width: 100%; max-width: none; padding: 2.5rem 1.75rem 4rem; }
             .progress-line { display: none; }
             h2 { font-size: 2.2rem; }
             p, ul { font-size: 1.14rem; }
             .lead { font-size: 1.2rem; }
             .timeline { padding-left: 1.65rem; }
             .tl-item::before { left: -1.65rem; }
-            .portrait { float: none; width: 100%; max-width: 300px; margin: 0 auto 2rem auto; }
+            .portrait { float: none; width: 100%; max-width: 210px; margin: 0 0 2rem 0; }
+
+            /* On a phone the opening is the first screen, and scrolls away */
+            .motion .veil { bottom: auto; height: 100lvh; clip-path: inset(0 0 calc(100% - var(--edge, 200vh)) 0); }
+            .motion .veil canvas { height: 100svh; }
+            .motion .hold { padding-top: var(--bar, 0px); }
+            .motion .hold::after { height: 78svh; }
+            .motion .sidebar { position: fixed; top: 0; height: 100svh; padding: 13svh 1.75rem 0; pointer-events: none; }
+            .motion .sidebar::before { display: none; }
+            .motion .sidebar h1 span { display: inline-block; transform-origin: 0 0; }
+            .motion .sidebar.docked h1 { visibility: hidden; }
+            .motion .sidebar .nav-links { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; pointer-events: auto; }
+            /* where the name comes to rest; the name itself is what is seen there */
+            .motion .bar-name { position: absolute; left: 1.75rem; top: 20px; margin: 0; opacity: 0; }
+            .motion .docked .bar-name { opacity: 1; pointer-events: auto; }
+            .motion .sidebar h1 { font-size: clamp(3.2rem, min(18vw, 15svh), 6.5rem); line-height: 0.94; }
+            .motion .opening { font-size: min(1.22rem, calc((100vw - 3.5rem) / 19.2)); margin-top: 1.4rem; width: max-content; opacity: calc(1 - 3.2 * var(--p, 0)); transform: translateY(calc(var(--p, 0) * -90px)); }
+            .motion .sidebar-divider { display: none; }
+            .motion .cue { display: none; }
+        }
+
+        @media (min-width: 561px) and (max-width: 980px) {
+            .portrait { float: right; width: 236px; max-width: none; margin: 0.5rem 0 1.5rem 2.5rem; }
+            #about > p { text-align: left; }
+        }
+
+        /* A phone on its side: one row, the name at its right where there is room */
+        @media (max-width: 980px) and (max-height: 480px) {
+        }
+        @media (max-width: 799px) and (max-height: 480px) { .bar-name { display: none; } }
+
+        /* with room for it, the menu runs the full measure of the text below it */
+        @media (min-width: 561px) and (max-width: 799px) { .nav-links { justify-content: space-between; } }
+        /* with more room still, name and menu share one line */
+        @media (min-width: 800px) and (max-width: 980px) {
+            .nav-links, .motion .sidebar .nav-links { left: auto; right: 0; gap: 1.7rem; }
+        }
+        @media (min-width: 800px) and (max-width: 890px) {
+            .nav-links, .motion .sidebar .nav-links { gap: 1.25rem; }
+            .bar-name { font-size: 1.55rem; }
         }
 
         /* Below 600px the column is too narrow to justify without gaps.
            TO FORCE JUSTIFIED TEXT EVERYWHERE: delete this whole block. */
         @media (max-width: 600px) {
             p, li { text-align: left; }
+            .venture { grid-template-columns: 1fr; }
+            .venture svg { grid-row: auto; width: 170px; margin-bottom: 0.9rem; }
+            .v-name { font-size: 2rem; }
+            .v-what { grid-area: auto; }
         }
 
         /* ============================================================
@@ -487,17 +584,34 @@
             to   { transform: scaleX(1); }
         }
 
-        .sidebar h1, .sidebar .subtitle, .nav-links a, .contact-info {
-            opacity: 0;
-            animation: riseIn 1.25s var(--ease) forwards;
+        .motion .sidebar h1 { animation: riseIn 1.1s var(--ease) both; animation-name: fadeIn; }
+        .motion .opening { animation: fadeIn 1.2s ease 0.25s backwards; }
+        @keyframes fadeIn { from { opacity: 0; } }
+
+        /* On paper: everything shown, no opening */
+        @media print {
+            .motion .veil, .motion .opening, .progress-line { display: none !important; }
+            .motion body { display: block; }
+            .motion .sidebar { position: static !important; width: auto; height: auto; min-height: 0; padding: 0 0 1.5rem; }
+            .motion .sidebar h1 span { transform: none !important; }
+            .motion .sidebar h1 { transform: none !important; animation: none !important; opacity: 1 !important; color: var(--ink); font-size: 2.75rem; }
+            .nav-links, .bar-name, .sidebar::before, .site-footer { display: none !important; }
+            .motion .sidebar .contact-info { display: block; visibility: visible !important; opacity: 1; padding-top: 0; color: var(--body-text); }
+            .motion .sidebar .contact-info a { color: inherit; }
+            .motion .hold { padding: 0; }
+            .motion .hold::after { display: none !important; }
+            .motion .main-content { position: static; margin: 0; padding: 0; width: auto; max-width: none; }
+            .content-section { margin-bottom: 2rem; }
+            .eyebrow, h2, h3, .tl-role, .tl-meta, .degree-title, .degree-meta { break-after: avoid; }
+            li, .venture, .portrait { break-inside: avoid; }
+            .motion .main-content, .motion .main-content * { translate: none !important; }
+            .motion .main-content :is(p, li, h3, a, span, div), .motion .tl-item::before { opacity: 1 !important; }
+            .motion h2::after { transform: none; }
+            .portrait img { transform: none !important; }
+            h2 .ln > span { transform: none !important; }
+            .motion .portrait { mask-image: none !important; -webkit-mask-image: none !important; }
+            .motion .venture .acc { stroke-dashoffset: 0; }
         }
-        .sidebar h1                       { animation-delay: 0.12s; }
-        .nav-links a:nth-child(1) { animation-delay: 0.48s; }
-        .nav-links a:nth-child(2) { animation-delay: 0.60s; }
-        .nav-links a:nth-child(3) { animation-delay: 0.72s; }
-        .nav-links a:nth-child(4) { animation-delay: 0.84s; }
-        .nav-links a:nth-child(5) { animation-delay: 0.96s; }
-        .contact-info             { animation-delay: 1.26s; }
 
         /* ============================================================
            ACCESSIBILITY
@@ -505,10 +619,6 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }
             html { scroll-behavior: auto; }
-            .content-section > *,
-            .sidebar h1, .sidebar .subtitle, .nav-links a, .contact-info {
-                opacity: 1 !important; transform: none !important;
-            }
             .sidebar-divider, h2::after { transform: scaleX(1) !important; }
             .rail-fill { transform: scaleY(1) !important; }
         }
@@ -521,23 +631,30 @@
 </head>
 <body>
 
+    <div class="veil" aria-hidden="true"><canvas id="lines"></canvas></div>
+
     <aside class="sidebar">
         <div>
-            <h1>Michael<br>Tambunan</h1>
+            <h1><span>Michael</span><br><span>Tambunan</span></h1>
+            <div class="opening">Structural engineer<br>PhD Student at National University of Singapore
+                <a class="cue" href="#about">About me<svg viewBox="0 0 12 34" aria-hidden="true"><path d="M6 0V32M1.5 27 6 32.5 10.5 27"/></svg></a></div>
             <div class="sidebar-divider"></div>
         </div>
 
-        <nav class="nav-links">
+        <a class="bar-name" href="#top"><span>Michael</span> <span>Tambunan</span></a>
+        <nav class="nav-links" aria-label="Sections">
+            <i class="here" aria-hidden="true"></i>
             <a href="#about" class="nav-item">About</a>
             <a href="#experience" class="nav-item">Experience</a>
             <a href="#education" class="nav-item">Education</a>
             <a href="#publications" class="nav-item">Publications</a>
+            <a href="#ventures" class="nav-item">Ventures</a>
             <a href="#contact" class="nav-item">Contact</a>
         </nav>
 
         <div class="contact-info">
             <a href="mailto:michael@loreantz.com">michael@loreantz.com</a><br>
-            (+65) 8371 6175<br>
+            <a href="tel:+6583716175">(+65) 8371 6175</a><br>
             <a href="https://linkedin.com/in/michaelloreantz">linkedin.com/in/michaelloreantz</a><br><br>
             Singapore - Indonesia
         </div>
@@ -545,12 +662,14 @@
 
     <div class="progress-line" id="progressLine"></div>
 
+    <div class="hold">
     <main class="main-content">
 
         <!-- ABOUT -->
-        <section id="about" class="content-section" style="--accent: var(--a-ocean);">
+        <section id="about" class="content-section">
             <div class="eyebrow">Background</div>
             <h2>About</h2>
+            <figure class="portrait"><img src="michael-tambunan.jpg" width="960" height="1200" alt="Michael Tambunan" onerror="this.parentNode.remove()"></figure>
             <p class="lead">
                 I am a structural engineer by training with a wide range of experience across major multidisciplinary construction projects in Singapore and Indonesia. My background spans technical design, client advisory, feasibility studies, construction support, and design reviews, working with government bodies and international development clients.
             </p>
@@ -563,7 +682,7 @@
         </section>
 
         <!-- EXPERIENCE -->
-        <section id="experience" class="content-section" style="--accent: var(--a-gold);">
+        <section id="experience" class="content-section">
             <div class="eyebrow">Practice</div>
             <h2>Experience</h2>
 
@@ -638,31 +757,31 @@
         </section>
 
         <!-- EDUCATION -->
-        <section id="education" class="content-section" style="--accent: var(--a-copper);">
+        <section id="education" class="content-section">
             <div class="eyebrow">Training</div>
             <h2>Education</h2>
 
             <div class="degree">
                 <div class="degree-title">Doctor of Philosophy, Civil and Environmental Engineering</div>
                 <div class="degree-meta"><span class="org">National University of Singapore</span> &middot; ongoing</div>
-                <p>Research in structural dynamics and optimisation for offshore floating energy structures. Contributing reviewer for <em>Ocean Engineering</em> publications.</p>
+                <p>Research in the structural dynamics of offshore slender structures with seabed interaction, such as mooring lines and subsea cables, including their viscoelastic behaviour. Contributing reviewer for <em>Ocean Engineering</em> publications.</p>
             </div>
 
             <div class="degree">
                 <div class="degree-title">Master of Engineering, Structural Engineering</div>
                 <div class="degree-meta"><span class="org">Universitas Indonesia</span> &middot; GPA 3.84/4.00 &middot; Cum laude &middot; Fast-track double degree (top 5% of cohort)</div>
-                <p>Thesis: <em>Seismic Design Evaluation with a Performance-Based Seismic Design Approach &mdash; Case Study: Laboratory Building with Post-tensioned Flat Slab System.</em> Research grantee, with the resulting paper published in the <em>International Journal of Engineering and Technology Innovation</em> (Scopus Q3).</p>
+                <p>Thesis: <em>Seismic Design Evaluation with a Performance-Based Seismic Design Approach &mdash; Case Study: Laboratory Building with Post-tensioned Flat Slab System.</em> Research grantee. Research paper published in the <em>International Journal of Engineering and Technology Innovation</em> (Scopus Q3).</p>
             </div>
 
             <div class="degree">
                 <div class="degree-title">Bachelor of Engineering, Civil Engineering</div>
                 <div class="degree-meta"><span class="org">Universitas Indonesia</span> &middot; GPA 3.77/4.00 &middot; Cum laude</div>
-                <p>Thesis: <em>Skybridge Impact Evaluation on Multi-Tower Structure Analysis and Design with BIM Integration.</em> Research grantee, with the resulting paper presented at the International Symposium on Infrastructure Development 2023 (Scopus-indexed).</p>
+                <p>Thesis: <em>Skybridge Impact Evaluation on Multi-Tower Structure Analysis and Design with BIM Integration.</em> Research grantee. Research paper presented at the International Symposium on Infrastructure Development 2023 (Scopus-indexed).</p>
             </div>
         </section>
 
         <!-- PUBLICATIONS -->
-        <section id="publications" class="content-section" style="--accent: var(--a-ocean);">
+        <section id="publications" class="content-section">
             <div class="eyebrow">Peer Reviewed</div>
             <h2>Publications</h2>
 
@@ -672,8 +791,19 @@
             </ul>
         </section>
 
+        <!-- VENTURES -->
+        <section id="ventures" class="content-section">
+            <div class="eyebrow">Hobby</div>
+            <h2>Ventures</h2>
+            <p>I write programs as a hobby, and I have decided to publish some of them. These are the ones out so far. There may be more to come.</p>
+            <div class="ventures">
+                <a class="venture" href="https://frame.loreantz.com"><svg viewBox="40 10 240 112" aria-hidden="true"><path class="wash" d="M60 40V29Q110 81 160 21V40ZM160 40V21Q210 81 260 29V40ZM60 40H49L65 116H60ZM260 40H271L255 116H260Z"/><path class="thin" d="M60 116 160 40"/><path d="M60 116V40H260V116M160 40V116M46 116H74M146 116H174M246 116H274"/><path class="acc" pathLength="1" d="M65 116 49 40H60V29Q110 81 160 21Q210 81 260 29V40H271L255 116"/></svg><span class="v-name">Loreantz Frame</span><span class="v-what">2D frame analysis</span><span class="v-link">frame.loreantz.com</span></a>
+                <a class="venture" href="https://section.loreantz.com"><svg viewBox="40 10 240 112" aria-hidden="true"><path d="M50 18H118V116H50Z"/><g class="dots"><circle cx="61" cy="29" r="3.6"/><circle cx="84" cy="29" r="3.6"/><circle cx="107" cy="29" r="3.6"/><circle cx="61" cy="54" r="3.6"/><circle cx="107" cy="54" r="3.6"/><circle cx="61" cy="80" r="3.6"/><circle cx="107" cy="80" r="3.6"/><circle cx="61" cy="105" r="3.6"/><circle cx="84" cy="105" r="3.6"/><circle cx="107" cy="105" r="3.6"/></g><path class="wash" d="M170 24H194C222 34 250 52 253 68C252 84 204 106 170 116Z"/><path class="thin" d="M170 121V12M170 92H274"/><path class="acc" pathLength="1" d="M170 24H194C222 34 250 52 253 68C252 84 204 106 170 116"/></svg><span class="v-name">Loreantz Section</span><span class="v-what">Concrete and steel section capacity</span><span class="v-link">section.loreantz.com</span></a>
+            </div>
+        </section>
+
         <!-- CONTACT -->
-        <section id="contact" class="content-section" style="--accent: var(--a-gold);">
+        <section id="contact" class="content-section">
             <div class="eyebrow">Get In Touch</div>
             <h2>Contact</h2>
             <p>
@@ -682,13 +812,14 @@
         </section>
 
     </main>
+    </div>
 
     <!-- Shown only when the layout stacks (portrait / narrow screens).
          Keeps the header compact by moving contacts to the foot of the page. -->
     <footer class="site-footer">
         <div class="footer-inner">
             <a href="mailto:michael@loreantz.com">michael@loreantz.com</a><br>
-            (+65) 8371 6175<br>
+            <a href="tel:+6583716175">(+65) 8371 6175</a><br>
             <a href="https://linkedin.com/in/michaelloreantz">linkedin.com/in/michaelloreantz</a><br><br>
             Singapore - Indonesia
         </div>
@@ -703,38 +834,20 @@
             const railFill = document.getElementById('railFill');
             const tlItems  = document.querySelectorAll('.tl-item');
 
-            /* 1. Reveal on enter — and REPLAY when scrolled back to.
-                  Sections only reset once fully clear of the viewport, so
-                  nothing flickers while you're reading it. */
-            const reveal = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('in');
-                    } else {
-                        const r = entry.boundingClientRect;
-                        if (r.top > window.innerHeight || r.bottom < 0) {
-                            entry.target.classList.remove('in');
-                        }
-                    }
-                });
-            }, { threshold: 0.10, rootMargin: "0px 0px -50px 0px" });
-
-            sections.forEach(s => reveal.observe(s));
-
-            /* 2. Scrollspy — nav marker and progress line adopt the
-                  current section's accent colour. */
+            /* 2. Scrollspy: marks the current section in the menu. */
+            let reached = 'about', shown = '';
+            const markSection = id => {
+                if (matchMedia('(max-width: 980px)').matches) { shown = ''; return; }   /* the header marks it there */
+                if (id === shown) return; shown = id;
+                navLinks.forEach(l => l.classList.toggle('active', l.hash === '#' + id));
+                const link = [...navLinks].find(l => l.hash === '#' + id), row = link && link.parentNode;
+                if (row) row.scrollTo({ left: link.offsetLeft - (row.clientWidth - link.offsetWidth) / 2, behavior: 'smooth' });
+            };
+            const update = () => markSection(window.scrollY > 0 && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2 ? sections[sections.length - 1].id : reached);
+            window.addEventListener('scroll', update, { passive: true }); window.addEventListener('resize', update);
             const spy = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (!entry.isIntersecting) return;
-                    const accent = getComputedStyle(entry.target).getPropertyValue('--accent');
-                    navLinks.forEach(l => { l.classList.remove('active'); l.style.removeProperty('--accent'); });
-                    const link = document.querySelector('.nav-item[href="#' + entry.target.id + '"]');
-                    if (link) {
-                        link.classList.add('active');
-                        link.style.setProperty('--accent', accent.trim());
-                    }
-                    line.style.background = accent.trim();
-                });
+                entries.forEach(entry => { if (entry.isIntersecting) reached = entry.target.id; });
+                update();
             }, { threshold: 0, rootMargin: "-25% 0px -55% 0px" });
 
             sections.forEach(s => spy.observe(s));
@@ -750,7 +863,7 @@
                 /* progress line */
                 const max = document.documentElement.scrollHeight - vh;
                 const ratio = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
-                line.style.transform = 'scaleY(' + ratio.toFixed(4) + ')';
+                line.style.setProperty('--read', ratio.toFixed(4));
 
                 /* timeline rail fills as you read through the section */
                 if (timeline && railFill) {
@@ -780,6 +893,213 @@
                 onScroll();
             }
         });
+    </script>
+    <script>
+    /* The portrait header: measures how much of it stays, and shows the name as it docks. */
+    (() => {
+        const root = document.documentElement, side = document.querySelector('.sidebar'), mark = side.querySelector('.bar-name'), row = side.querySelector('.nav-links'), stacked = matchMedia('(max-width: 980px)');
+        let above = 0;
+        const dock = () => {
+            if (root.classList.contains('motion')) return;
+            const d = stacked.matches ? Math.min(1, Math.max(0, (scrollY - above + 90) / 90)) : 0;
+            root.style.setProperty('--docked', d.toFixed(2)); mark.style.visibility = d ? '' : 'hidden';
+        };
+        /* The mark stands under the current section, and moves on when the next heading has come up the page. */
+        const links = [...row.querySelectorAll('a')], parts = links.map(a => document.querySelector(a.hash)), here = row.querySelector('.here'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+        let was = -1;
+        const place = () => {
+            if (!stacked.matches) { was = -1; return; }
+            const H = innerHeight, end = root.scrollHeight - H, n = parts.length - 1; let at = 0;
+            for (let i = 1; i <= n; i++) if (parts[i].getBoundingClientRect().top < 0.38 * H) at = i;
+            if (scrollY > 0 && scrollY >= end - 2) at = n;   /* the last one is short: at the very end it is the current one */
+            if (at === was) return; const first = was < 0; was = at;
+            const a = links[at]; here.style.transform = 'translateX(' + a.offsetLeft + 'px) scaleX(' + (a.offsetWidth / 100).toFixed(4) + ')';
+            row.scrollTo({ left: a.offsetLeft - (row.clientWidth - a.offsetWidth) / 2, behavior: first || calm.matches ? 'auto' : 'smooth' });
+            links.forEach((l, i) => { l.classList.toggle('active', i === at); if (i === at) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
+        };
+        const more = () => { row.style.setProperty('--l', row.scrollLeft > 4 ? 1 : 0); row.style.setProperty('--r', row.scrollWidth - row.clientWidth - row.scrollLeft > 4 ? 1 : 0); };
+        const size = () => {
+            was = -1; place();
+            if (root.classList.contains('motion')) return more();
+            if (stacked.matches) {
+                const top = Math.min(row.offsetTop, mark.offsetParent ? mark.offsetTop : 1e6) - 14, all = side.offsetHeight; above = Math.max(0, top);
+                root.style.setProperty('--bar', (all - above) + 'px'); root.style.setProperty('--stick', -above + 'px');
+            } else for (const v of ['--bar', '--stick']) root.style.removeProperty(v);
+            dock(); more();
+        };
+        addEventListener('scroll', () => { dock(); place(); }, { passive: true }); row.addEventListener('scroll', more, { passive: true });
+        addEventListener('resize', size); document.fonts.ready.then(size); new ResizeObserver(size).observe(side); size();
+    })();
+    </script>
+    <script>
+    /* The opening: slender lines hung from the surface to the seabed. Each is a damped string on its
+       own catenary, moved by the swell at the top, by the pointer, and held by the bed where it rests. */
+    (() => {
+        const root = document.documentElement;
+        if (!root.classList.contains('motion')) return;
+        const cv = document.getElementById('lines'), g = cv.getContext('2d'), side = document.querySelector('.sidebar'), name = side.querySelector('h1'), wide = matchMedia('(min-width: 981px)');
+        let hoist = 1, W = 0, H = 0, L = [], p = 0, at = -1, last = 0, t = 0, k = 1, tx = 0, ty = 0;
+        const M = 60, DT = 1 / 120;
+        const $$ = q => [...document.querySelectorAll(q)], main = document.querySelector('.main-content'), photo = document.querySelector('.portrait'), clamp = v => Math.min(1, Math.max(0, v));
+        let sc = scrollY, seen = -1, lastY = scrollY, VH = innerHeight, parts = [], words = [], pic = null, HOLD = 0, REST = 0, BAR = 0, corners = [];
+        const row = side.querySelector('.nav-links'), mark = side.querySelector('.bar-name'), big = [...name.querySelectorAll('span')], small = [...mark.children];
+
+        /* The page rises into a band at the foot of the window: at 0.99 of its height a piece is still
+           unseen, at 0.84 it is fully there. Words, headings, photo and entries all use that one band,
+           so they always come in reading order and exactly as fast as the page is scrolled. Each comes
+           once, on the way down, and stays: on the way up nothing fades, shifts or plays back. */
+        const LOW = 0.99, HIGH = 0.84;
+        $$('h2').forEach(h => { h.innerHTML = '<span class="ln"><span>' + h.innerHTML + '</span></span>'; });
+        const prose = $$('#about > p');
+        prose.forEach(p => { p.innerHTML = p.textContent.trim().split(/\s+/).map(w => '<span class="w">' + w + '</span>').join(' '); });
+        const top = e => { let y = HOLD + REST; for (; e && !(HOLD && e === main); e = e.offsetParent) y += e.offsetTop; return y; };
+        function layout() {
+            VH = innerHeight; HOLD = parseFloat(getComputedStyle(main.parentNode, '::after').height); REST = wide.matches ? 0 : BAR;
+            root.style.setProperty('--rest', REST + 'px'); const end = document.documentElement.scrollHeight - VH - 4;
+                        const span = (y, hi = HIGH, lo = LOW) => { if (HOLD && y - HOLD < LOW * VH) return [-2, -1]; /* on the first screen: simply there, uncovered by the navy */ const b = Math.min(y - hi * VH, end); return [b - (lo - hi) * VH, b]; };
+            parts = $$('.eyebrow, h2, .content-section:not(#about) > p, .content-section > h3, .tl-role, .tl-meta, .tl-item li, .projects, .degree-title, .degree-meta, .degree > p, .publication-list li, .venture').map(el => {
+                const y = top(el); return { el, y, s: span(y), kind: el.matches('h2') ? 'head' : el.matches('.tl-role') ? 'role' : el.matches('.venture') ? 'venture' : '', d: span(y, 0.55, 0.9), f: el.came ?? -1 };
+            });
+            prose.forEach(el => parts.push({ el, y: top(el), kind: 'prose', f: 1 }));
+            words = prose.flatMap(p => { const left = p.offsetLeft; return [...p.children].map(el => ({ el, s: span(top(el) + (el.offsetLeft - left) * 0.12), f: el.came ?? -1 })); });
+            pic = photo && photo.isConnected ? { el: photo, y: top(photo), h: photo.offsetHeight } : null;
+            seen = -1;
+        }
+        function scrub() {
+            const at = Math.max(sc, HOLD), lag = Math.max(0, Math.min(200, Math.max(scrollY, HOLD) - at));
+            const f = q => clamp((at - q.s[0]) / (q.s[1] - q.s[0]));
+            for (const q of parts) {
+                const y = q.y - at; if (y > VH * 1.4 || y < -VH) { if (q.s && y < 0 && q.f !== 1) set(q, 1); q.el.style.translate = ''; continue; }
+                if (q.s) set(q, f(q));
+                if (q.kind === 'venture') q.el.style.setProperty('--draw', (q.el.drawn = Math.max(q.el.drawn || 0, clamp((at - q.d[0]) / (q.d[1] - q.d[0])))).toFixed(3));
+                /* what is lower in the window trails further behind the scroll, then catches up */
+                const rise = q.kind === 'prose' || q.kind === 'head' ? 0 : (1 - q.f) ** 2 * 80, trail = lag * 0.30 * Math.max(0, y) / VH;
+                q.el.style.translate = Math.abs(rise + trail) < 0.1 ? '' : '0 ' + (rise + trail).toFixed(1) + 'px';
+            }
+            for (const q of words) { const v = f(q); if (v > q.f) { q.f = q.el.came = v; q.el.style.opacity = v.toFixed(2); } }
+            if (pic) {
+                const y = pic.y - at, v = photo.came = Math.max(photo.came ?? -1e6, LOW * VH - y), b = (LOW - HIGH) * VH, m = HOLD || v - b >= pic.h ? '' : 'linear-gradient(#000 ' + (v - b).toFixed(0) + 'px, transparent ' + Math.max(0, v).toFixed(0) + 'px)';
+                photo.style.maskImage = photo.style.webkitMaskImage = m;
+                photo.style.translate = '0 ' + (lag * 0.42 * Math.max(0, Math.min(VH, y)) / VH).toFixed(1) + 'px';
+            }
+        }
+        function set(q, v) {
+            if (v <= q.f) return; q.f = q.el.came = v;
+            if (q.kind === 'head') q.el.style.setProperty('--f', (1 - (1 - v) ** 2).toFixed(3)); else q.el.style.opacity = v.toFixed(3);
+            if (q.kind === 'role') q.el.parentNode.style.setProperty('--f', v.toFixed(2));
+        }
+
+        function hang() {
+            const d = Math.min(2, devicePixelRatio || 1), n = W < 700 ? 20 : 34; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); g.lineCap = 'round';
+            /* where the page is stacked, all of them stand far enough to the right to pass the name and the text */
+            const low = !wide.matches, foot = low ? Math.min(0.81 * H, H - row.offsetHeight - 22) : 0, bed0 = Math.min(foot - 30, Math.max(0.64 * H, low ? corners[1][1] + 16 : 0)); let aside = 0;
+            if (low) {
+                const bed = bed0, span = W * 0.50; let lo = span / 40, hi = span * 40; for (let i = 0; i < 60; i++) { const a = (lo + hi) / 2; a * (Math.cosh(span / a) - 1) > bed + 20 ? lo = a : hi = a; }
+                for (const [right, end] of corners) if (end < bed) aside = Math.max(aside, right + 24 - W * 0.38 - hi * Math.acosh(1 + (bed - end) / hi));
+            }
+            L = Array.from({ length: n }, (_, j) => {
+                const u = j / (n - 1), bed = low ? bed0 + (foot - bed0) * u : H * (0.80 + 0.17 * u), xt = W * ((low ? 0.38 : 0.26) + 0.52 * u) + aside * (1 - 0.5 * u), span = W * (0.50 - 0.10 * u), h = bed + 20;
+                let lo = span / 40, hi = span * 40; for (let i = 0; i < 60; i++) { const a = (lo + hi) / 2; a * (Math.cosh(span / a) - 1) > h ? lo = a : hi = a; }
+                const a = hi, rest = xt + 30, all = rest + a * Math.sinh(span / a), P = [];
+                for (let i = 0; i < M; i++) {
+                    const q = all * i / (M - 1) - rest, x = q <= 0 ? xt + q : xt + a * Math.asinh(q / a), y = q <= 0 ? bed : bed - a * (Math.cosh((x - xt) / a) - 1), m = q <= 0 ? 0 : q / a, c = Math.hypot(1, m);
+                    P.push({ x, y, nx: -m / c, ny: -1 / c, bed: q <= 0 });
+                }
+                return { P, o: new Float32Array(M), v: new Float32Array(M), f: u * 5.2, hot: j % 6 === 2, a: 0.20 + 0.22 * Math.abs(Math.sin(j * 2.4)) };
+            });
+        }
+        function swell(h) {
+            t += h; const A = W < 700 ? 9 : 15;
+            for (const l of L) {
+                const { o, v, P } = l;
+                for (let i = 1; i < M - 1; i++) {
+                    const bend = o[i - 1] - 2 * o[i] + o[i + 1], rate = v[i - 1] - 2 * v[i] + v[i + 1];
+                    v[i] += (1500 * bend + 7 * rate - 1.2 * o[i] - (P[i].bed ? 9 : 0.7) * v[i]) * h;
+                }
+                for (let i = 1; i < M - 1; i++) { o[i] += v[i] * h; if (P[i].bed && o[i] < 0) { o[i] = 0; if (v[i] < 0) v[i] = 0; } }
+                o[M - 1] = A * (Math.sin(0.8 * t + l.f) + 0.5 * Math.sin(1.5 * t + l.f * 1.7) + 0.25 * Math.sin(2.7 * t + l.f * 0.6)); v[M - 1] = 0;
+            }
+        }
+        function draw() {
+            g.clearRect(0, 0, W, H); const s = hoist;
+            for (const { P, o, hot, a } of L) {
+                g.beginPath(); let px = P[0].x, py = P[0].y * s; g.moveTo(px, py);
+                for (let i = 1; i < M; i++) { const q = P[i], x = q.x + q.nx * o[i], y = (q.y + q.ny * o[i]) * s; g.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2); px = x; py = y; }
+                g.lineTo(px, py); g.strokeStyle = hot ? 'rgba(70,172,170,0.95)' : 'rgba(178,192,206,' + a + ')'; g.lineWidth = hot ? 1.5 : 1; g.stroke();
+            }
+        }
+        /* the pointer drags the water, the water drags the lines */
+        let mx = null, my = 0, mt = 0;
+        addEventListener('pointermove', e => {
+            const y = e.clientY / hoist, now = e.timeStamp, s = Math.max(8, now - mt) / 1000;
+            if (mx !== null && now - mt < 120 && p < 1) {
+                const vx = (e.clientX - mx) / s, vy = (y - my) / s;
+                for (const { P, v } of L) for (let i = 1; i < M - 1; i++) {
+                    const dx = P[i].x - e.clientX, dy = P[i].y - y, r2 = dx * dx + dy * dy;
+                    if (r2 < 24000) v[i] = Math.max(-420, Math.min(420, v[i] + (vx * P[i].nx + vy * P[i].ny) * 0.16 * Math.exp(-r2 / 7000)));
+                }
+            }
+            mx = e.clientX; my = y; mt = now;
+        }, { passive: true });
+
+        function measure() {
+            const w = document.documentElement.clientWidth, h = wide.matches ? innerHeight : side.offsetHeight;
+            BAR = wide.matches ? 0 : row.offsetHeight + (innerWidth >= 800 ? 12 : innerHeight > 480 ? 20 + mark.offsetHeight + 4 : 0); root.style.setProperty('--bar', BAR + 'px');
+const now = wide.matches ? [] : [[big[1].offsetLeft + big[1].offsetWidth, big[1].offsetTop + big[1].offsetHeight], [name.nextElementSibling.offsetLeft + name.nextElementSibling.offsetWidth, name.nextElementSibling.offsetTop + name.nextElementSibling.offsetHeight]], same = '' + now === '' + corners; corners = now;
+            if (w !== W || h !== H || !same) { W = w; H = h; hang(); for (let i = 0; i < 240; i++) swell(DT); }
+            k = Math.min(W * 0.115, H * 0.23, 176) / 44; const tall = 2 * 1.02 * 44 * k; tx = W * 0.08 - 40; ty = Math.max(40, H * 0.37 - tall / 2) - 56;
+            root.style.setProperty('--ot', (ty + 56 + tall + 26).toFixed(0) + 'px'); at = -1;
+        }
+        function fold(q) {   // q: 0 open, 1 folded into the sidebar, or into the header where the page is stacked
+            if (q === at) return; at = q; const e = q * q * (3 - 2 * q), b = 1 - e;
+            root.style.setProperty('--p', e.toFixed(4)); side.classList.toggle('docked', q >= 1); side.classList.toggle('near', e > 0.95);
+            if (wide.matches) { name.style.transform = b ? 'translate(' + tx * b + 'px,' + ty * b + 'px) scale(' + (1 + (k - 1) * b) + ')' : 'none'; return; }
+            /* the menu rides up on the edge of the navy, each word of the name goes to its place in the header */
+            const foot = BAR + (H - BAR) * b, at1 = mark.offsetParent && mark.offsetWidth, z = parseFloat(getComputedStyle(mark).fontSize) / parseFloat(getComputedStyle(name).fontSize);
+            hoist = foot / H; root.style.setProperty('--edge', b < 1 ? foot.toFixed(1) + 'px' : '200vh'); root.style.setProperty('--docked', clamp((e - 0.9) * 10).toFixed(2));
+            row.style.transform = 'translateY(' + (foot - H).toFixed(1) + 'px)'; mark.style.visibility = q >= 1 ? '' : 'hidden';
+            /* the surname first slides clear of the first name, then lifts to stand beside it */
+            const ease = (a, c) => { const v = clamp((e - a) / (c - a)); return v * v * (3 - 2 * v); }, slide = ease(0.25, 0.72), lift = ease(0.68, 1), now = 1 + (z - 1) * e;
+            const x0 = big[0].offsetLeft, y0 = big[0].offsetTop, x = at1 ? x0 + (mark.offsetLeft + small[0].offsetLeft - x0) * e : x0, y = y0 + ((at1 ? mark.offsetTop + small[0].offsetTop : y0 - 60) - y0) * e;
+            const beside = at1 ? (small[1].offsetLeft - small[0].offsetLeft) / z * now * slide : 0, below = (big[1].offsetTop - y0) * now * (at1 ? 1 - lift : 1);
+            [[x, y], [x + beside, y + below]].forEach(([u, v], i) => {
+                const w = big[i]; w.style.transform = 'translate(' + (u - w.offsetLeft).toFixed(2) + 'px,' + (v - w.offsetTop).toFixed(2) + 'px) scale(' + now.toFixed(4) + ')'; w.style.opacity = at1 ? '' : clamp(1 - 2.5 * e);
+            });
+        }
+        function flat() {   // back to a desktop's width: nothing left of the portrait fold
+            hoist = 1; row.style.transform = mark.style.visibility = ''; for (const w of big) w.style.transform = w.style.opacity = ''; for (const v of ['--edge', '--bar', '--docked']) root.style.removeProperty(v);
+        }
+        const folded = () => clamp(sc / (HOLD * (wide.matches ? 0.88 : 0.92)));
+        function frame(now) {
+            requestAnimationFrame(frame);
+            const dt = Math.min(0.04, (now - last) / 1000 || 0); last = now;
+            const y = scrollY, jump = y - lastY; lastY = y;
+            sc += (y - sc) * (1 - Math.exp(-dt * 10)); if (Math.abs(y - sc) < 0.3) sc = y;
+            if (sc !== seen) { seen = sc; fold(p = folded()); scrub(); }
+            if (p >= 1) return;
+            /* scrolling swings the lines */
+            if (jump) { const kick = Math.max(-140, Math.min(140, jump)) * 0.55; for (const { P, v } of L) for (let i = 1; i < M - 1; i++) if (!P[i].bed) v[i] -= kick * P[i].ny; }
+            for (let i = 0, n = Math.max(1, Math.round(dt / DT)); i < n; i++) swell(DT);
+            draw();
+        }
+        const change = () => {
+            const was = W; if (wide.matches) flat(); else name.style.transform = '';
+            measure(); layout(); if (W !== was) sc = scrollY;   /* a phone's address bar coming and going is not a new page */
+            fold(p = folded()); scrub(); draw();
+        };
+        /* links land where the page will be, not where it is held now */
+        const goal = e => e.id === 'about' ? HOLD : top(e) - REST, aim = h => h.length > 1 && document.getElementById(decodeURIComponent(h.slice(1)));
+        document.addEventListener('click', e => {
+            const a = e.target.closest('a[href^="#"]');
+            if (a && a.hash === '#top' && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); scrollTo({ top: 0, behavior: 'smooth' }); return; }
+            const to = a && HOLD && !e.ctrlKey && !e.metaKey && !e.shiftKey && aim(a.hash); if (!to) return;
+            e.preventDefault(); history.pushState(null, '', a.hash); scrollTo({ top: goal(to), behavior: 'smooth' }); to.tabIndex = -1; to.focus({ preventScroll: true });
+        });
+        main.addEventListener('focusin', e => { if (HOLD && scrollY < HOLD && e.target.matches('a:focus-visible')) scrollTo({ top: Math.max(HOLD, top(e.target) - VH * 0.4) }); });
+        addEventListener('load', () => requestAnimationFrame(() => { layout(); const to = HOLD && aim(location.hash); if (to) scrollTo({ top: goal(to), behavior: 'instant' }); }));
+        addEventListener('load', layout); document.fonts.ready.then(change); new ResizeObserver(layout).observe(main);
+        addEventListener('resize', change); wide.addEventListener('change', change); change(); requestAnimationFrame(frame);
+    })();
     </script>
 </body>
 </html>
